@@ -1,0 +1,137 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile & Study Progress",
+      "description": "Stores a signed-in student or organiser's study progress, saved bookmarks, last selected class, and preview membership plan.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Google account display name",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google account email (PII — owner or organiser read only)",
+          "maxLength": 200
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional Google avatar URL",
+          "maxLength": 500
+        },
+        "lastClass": {
+          "type": "number",
+          "description": "Last viewed NCERT class level (6-10)"
+        },
+        "membershipPlan": {
+          "type": "string",
+          "enum": ["free", "monthly", "annual"],
+          "description": "Active preview study membership tier"
+        },
+        "completedChapterIds": {
+          "type": "array",
+          "description": "Bounded list of completed chapter IDs (max 300)"
+        },
+        "bookmarkedItems": {
+          "type": "array",
+          "description": "Bounded list of saved bookmark keys (max 200)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "lastClass",
+        "membershipPlan",
+        "completedChapterIds",
+        "bookmarkedItems",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrganiserRecord": {
+      "title": "Organiser Privilege Record",
+      "description": "Trusted marker document granting Organiser privileges. Readable by owner or organiser; writable strictly by existing bootstrapped organiser.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "tag": {
+          "type": "string",
+          "enum": ["organiser"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "tag", "createdAt"]
+    },
+    "ComplimentaryPlusRecord": {
+      "title": "Complimentary Parhai Plus Record",
+      "description": "Trusted marker granting free Parhai Plus access (videos and AI doubts). Readable by allowlisted verified owner or organiser; writable strictly by bootstrapped organiser.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user study profile and progress (PII isolated to owner or organiser)."
+    },
+    "/organisers/{organiserId}": {
+      "schema": { "$ref": "#/entities/OrganiserRecord" },
+      "description": "Trusted organiser privilege registry."
+    },
+    "/complimentary_plus/{userId}": {
+      "schema": { "$ref": "#/entities/ComplimentaryPlusRecord" },
+      "description": "Verified complimentary Parhai Plus entitlement registry."
+    }
+  }
+}
